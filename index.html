@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CEKLIST PERBAIKAN" />
+  <title>CEKLIST PERBAIKAN</title>
+  <link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M22 44h20M26 44l1.5-5h9L38 44M16 20h32v17a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V20z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25 29l4 4 10-9' fill='none' stroke='%2334d399' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M22 44h20M26 44l1.5-5h9L38 44M16 20h32v17a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V20z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25 29l4 4 10-9' fill='none' stroke='%2334d399' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link id="app-manifest" rel="manifest" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f1f5f9;
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 12px);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #pdf-preview-sheet, #pdf-preview-sheet * { visibility: visible; }
+      #pdf-preview-sheet {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        padding: 24px;
+        background: #ffffff;
+        box-shadow: none;
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+  <div class="mx-auto min-h-screen max-w-md bg-slate-50 shadow-xl flex flex-col relative pb-24">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 leading-tight">CEKLIST PERBAIKAN</h1>
+          <p class="text-[11px] text-slate-500">Part, Type &amp; Kondisi</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="btn-toggle-add" type="button" class="px-2.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 active:scale-95 transition">
+          + Part
+        </button>
+        <button id="btn-open-reset" type="button" title="Reset" class="p-2 rounded-xl text-slate-500 hover:bg-rose-50 hover:text-rose-600 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Menu Tabs -->
+    <div class="bg-white border-b border-slate-200 px-4 py-2 grid grid-cols-2 gap-2 sticky top-[61px] z-10">
+      <button id="tab-ceklis" type="button" class="py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold shadow-xs transition">
+        Ceklis Aktif
+      </button>
+      <button id="tab-riwayat" type="button" class="py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200 transition">
+        Laporan Perbaikan (<span id="history-count">0</span>)
+      </button>
+    </div>
+
+    <main id="view-ceklis" class="flex-1 px-4 pt-4 space-y-3">
+      <!-- User & Kendala Card (Prioritas) -->
+      <section class="bg-white rounded-2xl p-3.5 shadow-sm border-2 border-blue-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Info User &amp; Kendala</h2>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">Prioritas</span>
+        </div>
+        <input id="user-name" type="text" placeholder="Nama User / Pelanggan *" maxlength="60" required
+          class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <input id="user-issue" type="text" placeholder="Kendala / Keluhan Awal *" maxlength="100" required
+          class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </section>
+
+      <!-- Compact Summary -->
+      <section class="grid grid-cols-3 gap-2">
+        <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 text-center">
+          <div id="count-good" class="text-lg font-bold text-emerald-600">0</div>
+          <div class="text-[11px] font-medium text-slate-500">Bagus</div>
+        </div>
+        <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 text-center">
+          <div id="count-warn" class="text-lg font-bold text-amber-600">0</div>
+          <div class="text-[11px] font-medium text-slate-500">Perlu Servis</div>
+        </div>
+        <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 text-center">
+          <div id="count-bad" class="text-lg font-bold text-rose-600">0</div>
+          <div class="text-[11px] font-medium text-slate-500">Rusak</div>
+        </div>
+      </section>
+
+      <!-- Add Part Form -->
+      <form id="add-form" class="hidden bg-white rounded-2xl p-3.5 shadow-sm border border-blue-200 space-y-2.5">
+        <div class="text-xs font-semibold text-slate-700">Tambah Part Baru</div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="new-part-name" type="text" placeholder="Nama Part (mis. Fan)" maxlength="40" required
+            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="new-part-type" type="text" placeholder="Type (mis. 12cm RGB)" maxlength="50"
+            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button id="btn-cancel-add" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition">Tambah</button>
+        </div>
+      </form>
+
+      <!-- Parts List -->
+      <div id="parts-list" class="space-y-2.5"></div>
+    </main>
+
+    <!-- History View (Laporan Perbaikan) -->
+    <main id="view-riwayat" class="hidden flex-1 px-4 pt-4 space-y-3">
+      <div class="flex items-center gap-2">
+        <input id="history-search" type="search" placeholder="Cari nama user atau kendala..."
+          class="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <div id="history-list" class="space-y-2.5"></div>
+    </main>
+
+    <!-- Bottom Sticky Action Bar -->
+    <div id="bottom-bar" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 safe-bottom z-20">
+      <button id="btn-open-pdf" type="button" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        Unduh Laporan
+      </button>
+    </div>
+
+    <!-- PDF Preview & Download Modal -->
+    <div id="pdf-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-slate-100 rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3 max-h-[90vh] flex flex-col">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Pratinjau Laporan PDF</h3>
+          <button id="btn-close-pdf" type="button" aria-label="Tutup pratinjau" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Report Sheet (User, Kendala, Part, Type, Kondisi, Catatan) -->
+        <div id="pdf-preview-sheet" class="bg-white rounded-xl border border-slate-200 p-4 space-y-3 overflow-y-auto text-slate-800 shadow-xs">
+          <div class="border-b border-slate-200 pb-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-600">Laporan Ceklis Hardware</div>
+            <div id="pdf-date" class="text-[11px] text-slate-500 mt-0.5"></div>
+          </div>
+          <div class="space-y-1 text-xs bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">
+            <div><span class="text-slate-500">User:</span> <span id="pdf-user" class="font-semibold text-slate-900">-</span></div>
+            <div><span class="text-slate-500">Kendala:</span> <span id="pdf-issue" class="font-medium text-slate-800">-</span></div>
+          </div>
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-1.5 pr-2 font-semibold">Part &amp; Type</th>
+                <th class="py-1.5 pr-2 font-semibold">Kondisi</th>
+                <th class="py-1.5 font-semibold text-right">Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="pdf-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+          <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200/70 space-y-1">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Catatan Teknisi</div>
+            <p id="pdf-tech-notes-preview" class="text-xs text-slate-700 whitespace-pre-wrap">-</p>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label for="pdf-tech-notes-input" class="block text-[11px] font-bold text-blue-700">Catatan Teknisi *</label>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">Prioritas</span>
+          </div>
+          <textarea id="pdf-tech-notes-input" rows="2" placeholder="Wajib isi kesimpulan atau tindakan perbaikan teknisi..." required
+            class="w-full rounded-xl border-2 border-blue-200 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button id="btn-print-pdf" type="button" class="flex-1 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
+            Cetak
+          </button>
+          <button id="btn-download-pdf" type="button" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 shadow-sm transition">
+            Unduh PDF
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reset Modal -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl space-y-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Reset Ceklis Part?</h3>
+          <p class="text-xs text-slate-500 mt-1">Semua type dan kondisi part akan dikembalikan ke awal.</p>
+        </div>
+        <div class="flex gap-2 justify-end">
+          <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">Batal</button>
+          <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition">Ya, Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200 bg-slate-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg">
+      Tersimpan
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'ceklis_part_hardware_v2';
+
+      const DEFAULT_PARTS = [
+        { id: 1, part: 'Power Supply (PSU)', type: '', condition: '', note: '' },
+        { id: 2, part: 'Motherboard', type: '', condition: '', note: '' },
+        { id: 3, part: 'Processor (CPU)', type: '', condition: '', note: '' },
+        { id: 4, part: 'RAM', type: '', condition: '', note: '' },
+        { id: 5, part: 'Storage (SSD / HDD)', type: '', condition: '', note: '' },
+        { id: 6, part: 'VGA / GPU', type: '', condition: '', note: '' },
+        { id: 7, part: 'Pendingin / Fan', type: '', condition: '', note: '' },
+        { id: 8, part: 'Layar / Port', type: '', condition: '', note: '' }
+      ];
+
+      const CONDITIONS = [
+        { value: 'Bagus', activeClass: 'bg-emerald-600 text-white border-emerald-600' },
+        { value: 'Perlu Servis', activeClass: 'bg-amber-500 text-white border-amber-500' },
+        { value: 'Rusak', activeClass: 'bg-rose-600 text-white border-rose-600' }
+      ];
+
+      function createDefaultState() {
+        return {
+          activeTab: 'ceklis',
+          userName: '',
+          userIssue: '',
+          techNotes: '',
+          parts: DEFAULT_PARTS.map((p) => ({ ...p })),
+          history: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            activeTab: parsed.activeTab === 'riwayat' ? 'riwayat' : 'ceklis',
+            userName: parsed.userName || '',
+            userIssue: parsed.userIssue || '',
+            techNotes: parsed.techNotes || '',
+            parts: Array.isArray(parsed.parts) && parsed.parts.length > 0
+              ? parsed.parts.map((p) => ({ ...p, note: p.note || '' }))
+              : createDefaultState().parts,
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      let state = loadState();
+      let activePdfRecord = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        el.classList.add('opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0');
+        }, 2000);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderSummary() {
+        const good = state.parts.filter((p) => p.condition === 'Bagus').length;
+        const warn = state.parts.filter((p) => p.condition === 'Perlu Servis').length;
+        const bad = state.parts.filter((p) => p.condition === 'Rusak').length;
+        document.getElementById('count-good').textContent = good;
+        document.getElementById('count-warn').textContent = warn;
+        document.getElementById('count-bad').textContent = bad;
+      }
+
+      function renderParts() {
+        renderSummary();
+        const listEl = document.getElementById('parts-list');
+        if (state.parts.length === 0) {
+          listEl.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200">Belum ada part. Ketuk + Part untuk menambah.</div>';
+          return;
+        }
+
+        listEl.innerHTML = state.parts.map((item) => `
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-bold text-slate-900">${escapeHtml(item.part)}</div>
+              <button type="button" data-del-id="${item.id}" aria-label="Hapus part" class="p-1 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <input type="text" data-type-id="${item.id}" value="${escapeHtml(item.type)}" placeholder="Type / Merk (mis. DDR4 8GB, NVMe 512GB)" maxlength="50"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <div class="grid grid-cols-3 gap-1.5">
+              ${CONDITIONS.map((c) => {
+                const isActive = item.condition === c.value;
+                const cls = isActive
+                  ? c.activeClass
+                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                return `<button type="button" data-cond-id="${item.id}" data-cond-val="${c.value}" class="py-1.5 px-2 rounded-xl border text-[11px] font-semibold transition ${cls}">${c.value}</button>`;
+              }).join('')}
+            </div>
+            <input type="text" data-note-id="${item.id}" value="${escapeHtml(item.note || '')}" placeholder="Catatan part (opsional)" maxlength="80"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        `).join('');
+      }
+
+      // Sync User & Kendala inputs
+      const userNameEl = document.getElementById('user-name');
+      const userIssueEl = document.getElementById('user-issue');
+      userNameEl.value = state.userName;
+      userIssueEl.value = state.userIssue;
+
+      userNameEl.addEventListener('input', (e) => {
+        state.userName = e.target.value;
+        userNameEl.classList.remove('ring-2', 'ring-rose-500', 'border-rose-400');
+        saveState();
+      });
+      userIssueEl.addEventListener('input', (e) => {
+        state.userIssue = e.target.value;
+        userIssueEl.classList.remove('ring-2', 'ring-rose-500', 'border-rose-400');
+        saveState();
+      });
+
+      // Toggle add form
+      document.getElementById('btn-toggle-add').addEventListener('click', () => {
+        const form = document.getElementById('add-form');
+        form.classList.toggle('hidden');
+        if (!form.classList.contains('hidden')) {
+          document.getElementById('new-part-name').focus();
+        }
+      });
+
+      document.getElementById('btn-cancel-add').addEventListener('click', () => {
+        document.getElementById('add-form').classList.add('hidden');
+      });
+
+      document.getElementById('add-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById('new-part-name');
+        const typeEl = document.getElementById('new-part-type');
+        const partName = nameEl.value.trim();
+        if (!partName) return;
+        state.parts.push({
+          id: Date.now(),
+          part: partName,
+          type: typeEl.value.trim(),
+          condition: '',
+          note: ''
+        });
+        nameEl.value = '';
+        typeEl.value = '';
+        document.getElementById('add-form').classList.add('hidden');
+        saveState();
+        renderParts();
+        showToast('Part ditambahkan');
+      });
+
+      // Delegation for type input, note input, condition buttons, delete button
+      const partsListEl = document.getElementById('parts-list');
+      partsListEl.addEventListener('input', (e) => {
+        const typeEl = e.target.closest('[data-type-id]');
+        if (typeEl) {
+          const id = Number(typeEl.getAttribute('data-type-id'));
+          state.parts = state.parts.map((p) => p.id === id ? { ...p, type: typeEl.value } : p);
+          saveState();
+          return;
+        }
+        const noteEl = e.target.closest('[data-note-id]');
+        if (noteEl) {
+          const id = Number(noteEl.getAttribute('data-note-id'));
+          state.parts = state.parts.map((p) => p.id === id ? { ...p, note: noteEl.value } : p);
+          saveState();
+        }
+      });
+
+      partsListEl.addEventListener('click', (e) => {
+        const condBtn = e.target.closest('[data-cond-id]');
+        if (condBtn) {
+          const id = Number(condBtn.getAttribute('data-cond-id'));
+          const val = condBtn.getAttribute('data-cond-val');
+          state.parts = state.parts.map((p) => p.id === id ? { ...p, condition: p.condition === val ? '' : val } : p);
+          saveState();
+          renderParts();
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-id]');
+        if (delBtn) {
+          const id = Number(delBtn.getAttribute('data-del-id'));
+          state.parts = state.parts.filter((p) => p.id !== id);
+          saveState();
+          renderParts();
+          showToast('Part dihapus');
+        }
+      });
+
+      function getFormattedDate() {
+        try {
+          return new Date().toLocaleDateString('id-ID', {
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+          });
+        } catch (e) {
+          return new Date().toISOString().slice(0, 10);
+        }
+      }
+
+      function renderTabs() {
+        const isCeklis = state.activeTab === 'ceklis';
+        document.getElementById('view-ceklis').classList.toggle('hidden', !isCeklis);
+        document.getElementById('view-riwayat').classList.toggle('hidden', isCeklis);
+        document.getElementById('bottom-bar').classList.toggle('hidden', !isCeklis);
+        document.getElementById('btn-toggle-add').classList.toggle('hidden', !isCeklis);
+
+        document.getElementById('tab-ceklis').className = isCeklis
+          ? 'py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold shadow-xs transition'
+          : 'py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200 transition';
+
+        document.getElementById('tab-riwayat').className = !isCeklis
+          ? 'py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold shadow-xs transition'
+          : 'py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200 transition';
+
+        document.getElementById('history-count').textContent = state.history.length;
+      }
+
+      function renderHistory() {
+        document.getElementById('history-count').textContent = state.history.length;
+        const q = (document.getElementById('history-search').value || '').trim().toLowerCase();
+        const listEl = document.getElementById('history-list');
+        const filtered = state.history.filter((h) =>
+          (h.userName || '').toLowerCase().includes(q) ||
+          (h.userIssue || '').toLowerCase().includes(q)
+        );
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200">Belum ada riwayat perbaikan yang tersimpan.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((h) => {
+          const good = (h.parts || []).filter((p) => p.condition === 'Bagus').length;
+          const warn = (h.parts || []).filter((p) => p.condition === 'Perlu Servis').length;
+          const bad = (h.parts || []).filter((p) => p.condition === 'Rusak').length;
+          return `
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(h.userName || 'Tanpa Nama')}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtml(h.date || '')}</div>
+                </div>
+                <button type="button" data-del-history="${h.id}" aria-label="Hapus riwayat" class="p-1 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div class="text-xs text-slate-600"><span class="font-medium text-slate-500">Kendala:</span> ${escapeHtml(h.userIssue || '-')}</div>
+              <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+                <div class="flex gap-2 text-[11px] font-semibold">
+                  <span class="text-emerald-600">${good} Bagus</span>
+                  <span class="text-amber-600">${warn} Servis</span>
+                  <span class="text-rose-600">${bad} Rusak</span>
+                </div>
+                <button type="button" data-view-history="${h.id}" class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 transition">
+                  Lihat PDF
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function autoSaveCurrentToHistory() {
+        if (!activePdfRecord || activePdfRecord.isHistory) return;
+        const recordData = {
+          id: activePdfRecord.savedHistoryId || Date.now(),
+          date: activePdfRecord.date || getFormattedDate(),
+          userName: (state.userName || '').trim() || 'Tanpa Nama',
+          userIssue: (state.userIssue || '').trim() || '-',
+          techNotes: state.techNotes || '',
+          parts: state.parts.map((p) => ({ ...p }))
+        };
+        if (activePdfRecord.savedHistoryId) {
+          state.history = state.history.map((h) => h.id === activePdfRecord.savedHistoryId ? recordData : h);
+        } else {
+          activePdfRecord.savedHistoryId = recordData.id;
+          state.history.unshift(recordData);
+        }
+        saveState();
+        renderHistory();
+      }
+
+      document.getElementById('tab-ceklis').addEventListener('click', () => {
+        state.activeTab = 'ceklis';
+        saveState();
+        renderTabs();
+      });
+
+      document.getElementById('tab-riwayat').addEventListener('click', () => {
+        state.activeTab = 'riwayat';
+        saveState();
+        renderTabs();
+        renderHistory();
+      });
+
+      document.getElementById('history-search').addEventListener('input', renderHistory);
+
+      document.getElementById('history-list').addEventListener('click', (e) => {
+        const viewBtn = e.target.closest('[data-view-history]');
+        if (viewBtn) {
+          const id = Number(viewBtn.getAttribute('data-view-history'));
+          const rec = state.history.find((h) => h.id === id);
+          if (rec) openPdfModal(rec, true);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-history]');
+        if (delBtn) {
+          const id = Number(delBtn.getAttribute('data-del-history'));
+          state.history = state.history.filter((h) => h.id !== id);
+          saveState();
+          renderHistory();
+          showToast('Riwayat dihapus');
+        }
+      });
+
+      const pdfTechNotesInput = document.getElementById('pdf-tech-notes-input');
+      const pdfTechNotesPreview = document.getElementById('pdf-tech-notes-preview');
+
+      pdfTechNotesInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        pdfTechNotesInput.classList.remove('ring-2', 'ring-rose-500', 'border-rose-400');
+        pdfTechNotesPreview.textContent = val.trim() || '-';
+        if (activePdfRecord && activePdfRecord.isHistory) {
+          state.history = state.history.map((h) => h.id === activePdfRecord.id ? { ...h, techNotes: val } : h);
+          activePdfRecord.techNotes = val;
+        } else {
+          state.techNotes = val;
+        }
+        saveState();
+      });
+
+      function openPdfModal(record, isHistory) {
+        activePdfRecord = {
+          isHistory: !!isHistory,
+          id: record.id || null,
+          date: record.date || getFormattedDate(),
+          userName: record.userName || '',
+          userIssue: record.userIssue || '',
+          techNotes: record.techNotes || '',
+          parts: record.parts || []
+        };
+        document.getElementById('pdf-date').textContent = activePdfRecord.date;
+        document.getElementById('pdf-user').textContent = activePdfRecord.userName.trim() || '-';
+        document.getElementById('pdf-issue').textContent = activePdfRecord.userIssue.trim() || '-';
+        pdfTechNotesInput.value = activePdfRecord.techNotes || '';
+        pdfTechNotesPreview.textContent = (activePdfRecord.techNotes || '').trim() || '-';
+        const tbody = document.getElementById('pdf-table-body');
+        tbody.innerHTML = activePdfRecord.parts.map((p) => {
+          let condColor = 'text-slate-400';
+          if (p.condition === 'Bagus') condColor = 'text-emerald-600 font-semibold';
+          else if (p.condition === 'Perlu Servis') condColor = 'text-amber-600 font-semibold';
+          else if (p.condition === 'Rusak') condColor = 'text-rose-600 font-semibold';
+          const typeText = p.type && p.type.trim() ? `<div class="text-[10px] text-slate-500">${escapeHtml(p.type.trim())}</div>` : '';
+          return `
+            <tr>
+              <td class="py-2 pr-2 align-top">
+                <div class="font-medium text-slate-900">${escapeHtml(p.part)}</div>
+                ${typeText}
+              </td>
+              <td class="py-2 pr-2 align-top whitespace-nowrap ${condColor}">${escapeHtml(p.condition || '-')}</td>
+              <td class="py-2 align-top text-right text-slate-600">${escapeHtml((p.note || '').trim() || '-')}</td>
+            </tr>
+          `;
+        }).join('');
+        document.getElementById('pdf-modal').classList.remove('hidden');
+      }
+
+      document.getElementById('btn-open-pdf').addEventListener('click', () => {
+        const missingName = !state.userName.trim();
+        const missingIssue = !state.userIssue.trim();
+        if (missingName || missingIssue) {
+          if (missingName) userNameEl.classList.add('ring-2', 'ring-rose-500', 'border-rose-400');
+          if (missingIssue) userIssueEl.classList.add('ring-2', 'ring-rose-500', 'border-rose-400');
+          const targetEl = missingName ? userNameEl : userIssueEl;
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          targetEl.focus();
+          showToast('Isi Nama User & Kendala terlebih dahulu!');
+          return;
+        }
+        openPdfModal({
+          date: getFormattedDate(),
+          userName: state.userName,
+          userIssue: state.userIssue,
+          techNotes: state.techNotes,
+          parts: state.parts
+        }, false);
+      });
+
+      document.getElementById('btn-close-pdf').addEventListener('click', () => {
+        document.getElementById('pdf-modal').classList.add('hidden');
+      });
+
+      function validateTechNotes() {
+        if (!pdfTechNotesInput.value.trim()) {
+          pdfTechNotesInput.classList.add('ring-2', 'ring-rose-500', 'border-rose-400');
+          pdfTechNotesInput.focus();
+          showToast('Isi Catatan Teknisi terlebih dahulu!');
+          return false;
+        }
+        return true;
+      }
+
+      document.getElementById('btn-print-pdf').addEventListener('click', () => {
+        if (!validateTechNotes()) return;
+        autoSaveCurrentToHistory();
+        window.print();
+      });
+
+      document.getElementById('btn-download-pdf').addEventListener('click', () => {
+        if (!validateTechNotes()) return;
+        autoSaveCurrentToHistory();
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('Membuka dialog cetak PDF...');
+          window.print();
+          return;
+        }
+        try {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+          const margin = 18;
+          let y = 22;
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(14);
+          doc.setTextColor(37, 99, 235);
+          doc.text('LAPORAN CEKLIS HARDWARE', margin, y);
+          y += 6;
+
+          const rec = activePdfRecord;
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9.5);
+          doc.setTextColor(100, 116, 139);
+          doc.text(rec.date, margin, y);
+          y += 7;
+
+          doc.setFontSize(10);
+          doc.setTextColor(15, 23, 42);
+          doc.setFont('helvetica', 'bold');
+          doc.text('User:', margin, y);
+          doc.setFont('helvetica', 'normal');
+          doc.text((rec.userName || '').trim() || '-', margin + 22, y);
+          y += 6;
+
+          doc.setFont('helvetica', 'bold');
+          doc.text('Kendala:', margin, y);
+          doc.setFont('helvetica', 'normal');
+          const issueLines = doc.splitTextToSize((rec.userIssue || '').trim() || '-', 152);
+          doc.text(issueLines, margin + 22, y);
+          y += Math.max(6, issueLines.length * 5) + 5;
+
+          // Table Header (Catatan moved to the last column)
+          doc.setFillColor(241, 245, 249);
+          doc.rect(margin, y - 5, 174, 8, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.setTextColor(15, 23, 42);
+          doc.text('Part', margin + 2, y);
+          doc.text('Type', margin + 46, y);
+          doc.text('Kondisi', margin + 90, y);
+          doc.text('Catatan', margin + 122, y);
+          y += 8;
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          (rec.parts || []).forEach((p) => {
+            if (y > 265) {
+              doc.addPage();
+              y = 20;
+            }
+            doc.setTextColor(15, 23, 42);
+            doc.text(String(p.part).slice(0, 21), margin + 2, y);
+            doc.setTextColor(71, 85, 105);
+            doc.text(String((p.type || '').trim() || '-').slice(0, 20), margin + 46, y);
+            doc.setTextColor(15, 23, 42);
+            doc.text(String(p.condition || '-'), margin + 90, y);
+            doc.setTextColor(71, 85, 105);
+            doc.text(String((p.note || '').trim() || '-').slice(0, 26), margin + 122, y);
+
+            doc.setDrawColor(226, 232, 240);
+            doc.line(margin, y + 2.5, margin + 174, y + 2.5);
+            y += 8;
+          });
+
+          // Technician Notes below table
+          y += 6;
+          if (y > 265) {
+            doc.addPage();
+            y = 20;
+          }
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.setTextColor(15, 23, 42);
+          doc.text('Catatan Teknisi:', margin, y);
+          y += 6;
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9.5);
+          doc.setTextColor(51, 65, 85);
+          const techLines = doc.splitTextToSize((rec.techNotes || '').trim() || '-', 174);
+          doc.text(techLines, margin, y);
+
+          const safeUser = ((rec.userName || '').trim() || 'hardware').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          doc.save(`laporan-ceklist-${safeUser}.pdf`);
+          showToast('PDF diunduh & disimpan ke riwayat!');
+        } catch (e) {
+          showToast('Gagal membuat PDF, gunakan Cetak.');
+        }
+      });
+
+      // Reset Modal
+      document.getElementById('btn-open-reset').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        const preservedHistory = state.history;
+        state = createDefaultState();
+        state.history = preservedHistory;
+        userNameEl.value = '';
+        userIssueEl.value = '';
+        pdfTechNotesInput.value = '';
+        saveState();
+        renderTabs();
+        renderParts();
+        document.getElementById('reset-modal').classList.add('hidden');
+        showToast('Ceklis direset ke awal');
+      });
+
+      // Inject standalone Web App Manifest for mobile shortcut
+      (function setupManifest() {
+        try {
+          const iconHref = document.getElementById('app-icon').getAttribute('href');
+          const manifest = {
+            name: 'CEKLIST PERBAIKAN',
+            short_name: 'Ceklist',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#f1f5f9',
+            theme_color: '#2563eb',
+            icons: [
+              { src: iconHref, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+              { src: iconHref, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          document.getElementById('app-manifest').setAttribute('href', URL.createObjectURL(blob));
+        } catch (e) {
+          // Ignore manifest errors in restricted environments
+        }
+      })();
+
+      renderTabs();
+      renderParts();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
