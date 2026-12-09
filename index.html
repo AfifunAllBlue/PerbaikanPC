@@ -2,16 +2,16 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CEKLIST PERBAIKAN" />
   <title>CEKLIST PERBAIKAN</title>
-  <link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M22 44h20M26 44l1.5-5h9L38 44M16 20h32v17a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V20z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25 29l4 4 10-9' fill='none' stroke='%2334d399' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M22 44h20M26 44l1.5-5h9L38 44M16 20h32v17a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V20z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25 29l4 4 10-9' fill='none' stroke='%2334d399' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link id="app-manifest" rel="manifest" />
+  <link id="app-icon" rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,13 +30,16 @@
       body * { visibility: hidden; }
       #pdf-preview-sheet, #pdf-preview-sheet * { visibility: visible; }
       #pdf-preview-sheet {
-        position: fixed;
-        inset: 0;
+        position: absolute;
+        inset: 0 auto auto 0;
         width: 100%;
         padding: 24px;
         background: #ffffff;
         box-shadow: none;
         border: none;
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
       }
     }
   </style>
@@ -70,7 +73,7 @@
 
     <!-- Menu Tabs -->
     <div class="bg-white border-b border-slate-200 px-4 py-2 grid grid-cols-2 gap-2 sticky top-[61px] z-10">
-      <button id="tab-ceklis" type="button" class="py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold shadow-xs transition">
+      <button id="tab-ceklis" type="button" class="py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold shadow-sm transition">
         Ceklis Aktif
       </button>
       <button id="tab-riwayat" type="button" class="py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200 transition">
@@ -146,7 +149,7 @@
     </div>
 
     <!-- PDF Preview & Download Modal -->
-    <div id="pdf-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="pdf-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-slate-100 rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3 max-h-[90vh] flex flex-col">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-bold text-slate-900">Pratinjau Laporan PDF</h3>
@@ -158,7 +161,7 @@
         </div>
 
         <!-- Report Sheet (User, Kendala, Part, Type, Kondisi, Catatan) -->
-        <div id="pdf-preview-sheet" class="bg-white rounded-xl border border-slate-200 p-4 space-y-3 overflow-y-auto text-slate-800 shadow-xs">
+        <div id="pdf-preview-sheet" class="bg-white rounded-xl border border-slate-200 p-4 space-y-3 overflow-y-auto text-slate-800 shadow-sm">
           <div class="border-b border-slate-200 pb-2">
             <div class="text-xs font-bold uppercase tracking-wider text-blue-600">Laporan Ceklis Hardware</div>
             <div id="pdf-date" class="text-[11px] text-slate-500 mt-0.5"></div>
@@ -204,7 +207,7 @@
     </div>
 
     <!-- Reset Modal -->
-    <div id="reset-modal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="reset-modal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl space-y-4">
         <div>
           <h3 class="text-base font-bold text-slate-900">Reset Ceklis Part?</h3>
@@ -250,6 +253,7 @@
           userName: '',
           userIssue: '',
           techNotes: '',
+          currentHistoryId: null,
           parts: DEFAULT_PARTS.map((p) => ({ ...p })),
           history: []
         };
@@ -265,8 +269,9 @@
             userName: parsed.userName || '',
             userIssue: parsed.userIssue || '',
             techNotes: parsed.techNotes || '',
+            currentHistoryId: parsed.currentHistoryId || null,
             parts: Array.isArray(parsed.parts) && parsed.parts.length > 0
-              ? parsed.parts.map((p) => ({ ...p, note: p.note || '' }))
+              ? parsed.parts.map((p) => ({ ...p, type: p.type || '', condition: p.condition || '', note: p.note || '' }))
               : createDefaultState().parts,
             history: Array.isArray(parsed.history) ? parsed.history : []
           };
@@ -458,11 +463,11 @@
         document.getElementById('btn-toggle-add').classList.toggle('hidden', !isCeklis);
 
         document.getElementById('tab-ceklis').className = isCeklis
-          ? 'py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold shadow-xs transition'
+          ? 'py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold shadow-sm transition'
           : 'py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200 transition';
 
         document.getElementById('tab-riwayat').className = !isCeklis
-          ? 'py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold shadow-xs transition'
+          ? 'py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold shadow-sm transition'
           : 'py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200 transition';
 
         document.getElementById('history-count').textContent = state.history.length;
@@ -517,20 +522,32 @@
 
       function autoSaveCurrentToHistory() {
         if (!activePdfRecord || activePdfRecord.isHistory) return;
+        const name = (state.userName || '').trim() || 'Tanpa Nama';
+        const issue = (state.userIssue || '').trim() || '-';
+        // Cari record yang sudah ada agar tidak terjadi duplikat saat PDF dibuka/diunduh berulang
+        let existing = null;
+        if (activePdfRecord.savedHistoryId) {
+          existing = state.history.find((h) => h.id === activePdfRecord.savedHistoryId) || null;
+        }
+        if (!existing && state.currentHistoryId) {
+          const ex = state.history.find((h) => h.id === state.currentHistoryId);
+          if (ex && ex.userName === name && ex.userIssue === issue) existing = ex;
+        }
         const recordData = {
-          id: activePdfRecord.savedHistoryId || Date.now(),
-          date: activePdfRecord.date || getFormattedDate(),
-          userName: (state.userName || '').trim() || 'Tanpa Nama',
-          userIssue: (state.userIssue || '').trim() || '-',
-          techNotes: state.techNotes || '',
+          id: existing ? existing.id : Date.now(),
+          date: existing ? existing.date : (activePdfRecord.date || getFormattedDate()),
+          userName: name,
+          userIssue: issue,
+          techNotes: pdfTechNotesInput.value || state.techNotes || '',
           parts: state.parts.map((p) => ({ ...p }))
         };
-        if (activePdfRecord.savedHistoryId) {
-          state.history = state.history.map((h) => h.id === activePdfRecord.savedHistoryId ? recordData : h);
+        if (existing) {
+          state.history = state.history.map((h) => h.id === existing.id ? recordData : h);
         } else {
-          activePdfRecord.savedHistoryId = recordData.id;
           state.history.unshift(recordData);
         }
+        activePdfRecord.savedHistoryId = recordData.id;
+        state.currentHistoryId = recordData.id;
         saveState();
         renderHistory();
       }
@@ -580,6 +597,9 @@
           activePdfRecord.techNotes = val;
         } else {
           state.techNotes = val;
+          if (activePdfRecord && activePdfRecord.savedHistoryId) {
+            state.history = state.history.map((h) => h.id === activePdfRecord.savedHistoryId ? { ...h, techNotes: val } : h);
+          }
         }
         saveState();
       });
@@ -704,40 +724,52 @@
           doc.text(issueLines, margin + 22, y);
           y += Math.max(6, issueLines.length * 5) + 5;
 
-          // Table Header (Catatan moved to the last column)
-          doc.setFillColor(241, 245, 249);
-          doc.rect(margin, y - 5, 174, 8, 'F');
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(9.5);
-          doc.setTextColor(15, 23, 42);
-          doc.text('Part', margin + 2, y);
-          doc.text('Type', margin + 46, y);
-          doc.text('Kondisi', margin + 90, y);
-          doc.text('Catatan', margin + 122, y);
-          y += 8;
+          // Tabel: teks dibungkus (tidak dipotong) dan header diulang tiap halaman
+          const colX = [margin + 2, margin + 46, margin + 90, margin + 122];
+          const colW = [40, 40, 28, 50];
+          const drawTableHeader = () => {
+            doc.setFillColor(241, 245, 249);
+            doc.rect(margin, y - 5, 174, 8, 'F');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text('Part', colX[0], y);
+            doc.text('Type', colX[1], y);
+            doc.text('Kondisi', colX[2], y);
+            doc.text('Catatan', colX[3], y);
+            y += 8;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+          };
+          drawTableHeader();
 
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(9);
           (rec.parts || []).forEach((p) => {
-            if (y > 265) {
+            const partLines = doc.splitTextToSize(String(p.part || '-'), colW[0]);
+            const typeLines = doc.splitTextToSize((p.type || '').trim() || '-', colW[1]);
+            const condLines = doc.splitTextToSize(String(p.condition || '-'), colW[2]);
+            const noteLines = doc.splitTextToSize((p.note || '').trim() || '-', colW[3]);
+            const rowLines = Math.max(partLines.length, typeLines.length, condLines.length, noteLines.length);
+            const rowH = rowLines * 4.4 + 3.6;
+            if (y + rowH > 280) {
               doc.addPage();
               y = 20;
+              drawTableHeader();
             }
             doc.setTextColor(15, 23, 42);
-            doc.text(String(p.part).slice(0, 21), margin + 2, y);
+            doc.text(partLines, colX[0], y);
             doc.setTextColor(71, 85, 105);
-            doc.text(String((p.type || '').trim() || '-').slice(0, 20), margin + 46, y);
+            doc.text(typeLines, colX[1], y);
             doc.setTextColor(15, 23, 42);
-            doc.text(String(p.condition || '-'), margin + 90, y);
+            doc.text(condLines, colX[2], y);
             doc.setTextColor(71, 85, 105);
-            doc.text(String((p.note || '').trim() || '-').slice(0, 26), margin + 122, y);
-
+            doc.text(noteLines, colX[3], y);
+            const lineY = y + (rowLines - 1) * 4.4 + 2.6;
             doc.setDrawColor(226, 232, 240);
-            doc.line(margin, y + 2.5, margin + 174, y + 2.5);
-            y += 8;
+            doc.line(margin, lineY, margin + 174, lineY);
+            y += rowH;
           });
 
-          // Technician Notes below table
+          // Catatan teknisi di bawah tabel (dengan pindah halaman otomatis)
           y += 6;
           if (y > 265) {
             doc.addPage();
@@ -752,7 +784,14 @@
           doc.setFontSize(9.5);
           doc.setTextColor(51, 65, 85);
           const techLines = doc.splitTextToSize((rec.techNotes || '').trim() || '-', 174);
-          doc.text(techLines, margin, y);
+          techLines.forEach((line) => {
+            if (y > 282) {
+              doc.addPage();
+              y = 20;
+            }
+            doc.text(line, margin, y);
+            y += 4.8;
+          });
 
           const safeUser = ((rec.userName || '').trim() || 'hardware').toLowerCase().replace(/[^a-z0-9]+/g, '-');
           doc.save(`laporan-ceklist-${safeUser}.pdf`);
@@ -783,28 +822,10 @@
         showToast('Ceklis direset ke awal');
       });
 
-      // Inject standalone Web App Manifest for mobile shortcut
-      (function setupManifest() {
-        try {
-          const iconHref = document.getElementById('app-icon').getAttribute('href');
-          const manifest = {
-            name: 'CEKLIST PERBAIKAN',
-            short_name: 'Ceklist',
-            start_url: '.',
-            display: 'standalone',
-            background_color: '#f1f5f9',
-            theme_color: '#2563eb',
-            icons: [
-              { src: iconHref, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
-              { src: iconHref, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }
-            ]
-          };
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          document.getElementById('app-manifest').setAttribute('href', URL.createObjectURL(blob));
-        } catch (e) {
-          // Ignore manifest errors in restricted environments
-        }
-      })();
+      // Service worker: aplikasi tetap bisa dibuka tanpa internet setelah pernah dimuat sekali
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
 
       renderTabs();
       renderParts();
